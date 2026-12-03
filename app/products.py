@@ -6,6 +6,7 @@ PRODUCTS: list[dict[str, Any]] = [
     {"id": 1, "name": "Café DevOps", "price": 12.50, "stock": 25},
     {"id": 2, "name": "Teclado CI/CD", "price": 45.00, "stock": 10},
     {"id": 3, "name": "Cuaderno Pipeline", "price": 7.75, "stock": 40},
+    {"id": 4, "name": "Taza Trunk-Based", "price": 9.90, "stock": 30},
 ]
 
 
