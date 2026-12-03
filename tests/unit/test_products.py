@@ -19,3 +19,7 @@ def test_get_product_returns_existing_product():
 
 def test_get_product_returns_none_when_missing():
     assert get_product(999) is None
+
+
+def test_catalog_includes_trunk_based_mug():
+    assert get_product(4)["name"] == "Taza Trunk-Based"
