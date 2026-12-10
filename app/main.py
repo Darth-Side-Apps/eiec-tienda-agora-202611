@@ -60,7 +60,7 @@ def product_detail(product_id: int) -> dict:
     """Devuelve el detalle de un producto."""
     product = get_product(product_id)
     if product is None:
-        raise HTTPException(status_code=404, detail="Product not found")
+        raise HTTPException(status_code=404, detail="Not found")
     return product
 
 
