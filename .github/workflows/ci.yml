@@ -1,6 +1,6 @@
-# Fase de commit (Tema 4): lint + pruebas + informes, en cada push y Pull Request.
-# Es el pipeline mínimo con el que arranca el curso. En las semanas siguientes
-# se amplía con las plantillas de pipelines/github-actions/.
+# Fase de commit (Tema 4) con baterías separadas (Tema 5, semana 3):
+# lint primero; unit y api en paralelo, cada una con su informe JUnit.
+# Cada job es un check distinto: lint, unit y api. Actualiza el ruleset.
 name: CI - fase de commit
 
 on:
@@ -14,35 +14,66 @@ permissions:
   contents: read
 
 jobs:
-  commit-stage:
+  lint:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - name: Checkout del código
         uses: actions/checkout@v7
-
       - name: Preparar Python
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
-
       - name: Instalar dependencias
         run: pip install -r requirements-dev.txt
-
       - name: Análisis estático (flake8)
         run: flake8 app tests
 
-      - name: Pruebas unitarias y de API con cobertura
-        run: |
-          python -m pytest -q \
-            --junitxml=reports/junit.xml \
-            --cov=app --cov-report=term-missing --cov-report=xml:reports/coverage.xml
-
-      - name: Publicar informes como artefacto
+  unit:
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v7
+      - name: Preparar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+      - name: Pruebas unitarias
+        run: python -m pytest -q -m unit --junitxml=reports/unit.xml
+      - name: Publicar informe JUnit
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: informes-pruebas-${{ github.sha }}
-          path: reports/
+          name: informe-unit-${{ github.sha }}
+          path: reports/unit.xml
+          retention-days: 14
+
+  api:
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v7
+      - name: Preparar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+      - name: Pruebas de API
+        run: python -m pytest -q -m api --junitxml=reports/api.xml
+      - name: Publicar informe JUnit
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-api-${{ github.sha }}
+          path: reports/api.xml
           retention-days: 14
