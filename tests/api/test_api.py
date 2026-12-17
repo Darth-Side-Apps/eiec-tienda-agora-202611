@@ -74,3 +74,16 @@ def test_discount_code_applied_when_flag_is_on(client, monkeypatch):
     response = client.get(f"/carts/{cart_id}/total", params={"code": "AGORA10"})
 
     assert response.json()["total"] == 81.0
+
+
+def test_product_stock_reports_low_stock(client):
+    response = client.get("/products/2/stock")
+
+    assert response.status_code == 200
+    assert response.json() == {"product_id": 2, "stock": 10, "low_stock": True}
+
+
+def test_product_stock_returns_404_when_missing(client):
+    response = client.get("/products/99/stock")
+
+    assert response.status_code == 404
