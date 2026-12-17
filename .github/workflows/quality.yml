@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  COVERAGE_MIN: "90"
+  COVERAGE_MIN: "94"
   SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
 jobs:
