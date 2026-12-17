@@ -64,6 +64,16 @@ def product_detail(product_id: int) -> dict:
     return product
 
 
+@app.get("/products/{product_id}/stock")
+def product_stock(product_id: int) -> dict:
+    """Stock disponible y aviso de reposición."""
+    product = get_product(product_id)
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    low_stock = product["stock"] < 15
+    return {"product_id": product_id, "stock": product["stock"], "low_stock": low_stock}
+
+
 @app.post("/carts", status_code=201)
 def create_cart() -> dict[str, int]:
     """Crea un carrito vacío."""
